@@ -1,0 +1,20 @@
+# Pekiştirmeli Öğrenme
+gymnasium>=0.29.0
+stable-baselines3>=2.0.0
+torch>=2.0.0
+
+# Numerik ve Bilimsel Hesaplama
+numpy>=1.24.0
+scipy>=1.10.0
+
+# Görselleştirme
+matplotlib>=3.7.0
+
+# Tensorboard (eğitim izleme)
+tensorboard>=2.13.0
+
+# Opsiyonel: Model optimizasyonu
+optuna>=3.2.0
+
+# Opsiyonel: Video kayıt
+opencv-python>=4.8.0
