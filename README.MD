@@ -1,25 +1,25 @@
-# 🚁 Drone Paket Dağıtım Sistemi
+# Drone Paket Dağıtım Sistemi
 ## Pekiştirmeli Öğrenme + TSP Hibrit Çözüm
 
 Bu proje, şehir içi paket dağıtımı yapan dronların en verimli rotaları bulması için **Pekiştirmeli Öğrenme (RL)** ve **Travelling Salesman Problem (TSP)** algoritmalarını birleştiren hibrit bir çözüm sunar.
 
 ---
 
-## 📋 Özellikler
+## Özellikler
 
-### 🎯 Pekiştirmeli Öğrenme Bileşeni
+### Pekiştirmeli Öğrenme Bileşeni
 - **Gymnasium** tabanlı özel drone ortamı
 - **PPO (Proximal Policy Optimization)** algoritması ile eğitim
 - Dinamik karar verme: hedef seçimi, yükseklik kontrolü, mola kararları
 - Gerçekçi batarya modeli ve rüzgar etkisi
 
-### 🗺️ TSP (Klasik Optimizasyon) Bileşeni
+### TSP (Klasik Optimizasyon) Bileşeni
 - **Nearest Neighbor** - Hızlı başlangıç çözümü
 - **2-Opt** - Yerel optimizasyon
 - **Brute Force** - Optimal çözüm (küçük problemler için)
 - Batarya kısıtı kontrolü
 
-### 📊 Görselleştirme
+### Görselleştirme
 - Gerçek zamanlı simülasyon
 - 3D yörünge takibi
 - Performans metrikleri (batarya, ödül, teslimat)
@@ -27,7 +27,7 @@ Bu proje, şehir içi paket dağıtımı yapan dronların en verimli rotaları b
 
 ---
 
-## 🚀 Kurulum
+## Kurulum
 
 ### 1. Gerekli Paketleri Yükleyin
 
@@ -58,7 +58,7 @@ drone/
 
 ---
 
-## 📖 Kullanım
+## Kullanım
 
 ### Hızlı Başlangıç - Demo
 
@@ -117,7 +117,7 @@ python visualize.py --num_points 5 --mode simulate
 
 ---
 
-## 🎮 Ortam Detayları
+## Ortam Detayları
 
 ### Durum Uzayı (Observation Space)
 Drone'un gözlemlediği bilgiler:
@@ -147,7 +147,7 @@ Zaman cezası:           -0.1 (her adım)
 
 ---
 
-## 🧠 Algoritmalar
+## Algoritmalar
 
 ### PPO (Proximal Policy Optimization)
 
@@ -182,7 +182,7 @@ ent_coef = 0.01
 
 ---
 
-## 📈 Performans Metrikleri
+## Performans Metrikleri
 
 ### Eğitim İzleme
 
@@ -199,7 +199,7 @@ tensorboard --logdir ./logs/tensorboard/
 
 ---
 
-## 🎯 Senaryolar ve Zorluklar
+## Senaryolar ve Zorluklar
 
 ### Temel Senaryo (5 nokta)
 ```bash
@@ -222,7 +222,7 @@ env = DroneDeliveryEnv(
 
 ---
 
-## 🔧 Özelleştirme
+## Özelleştirme
 
 ### Kendi Ortamınızı Oluşturun
 
@@ -259,7 +259,7 @@ def genetic_algorithm(self):
 
 ---
 
-## 📊 Sonuçlar ve Karşılaştırma
+## Sonuçlar ve Karşılaştırma
 
 ### Örnek Performans (5 teslimat noktası)
 
@@ -272,7 +272,7 @@ def genetic_algorithm(self):
 
 ---
 
-## 🐛 Sorun Giderme
+## Sorun Giderme
 
 ### ImportError: No module named 'envs'
 **Çözüm:** `envs/__init__.py` dosyasının var olduğundan emin olun (boş olabilir).
@@ -291,7 +291,7 @@ python train/train_ppo.py --device cpu
 
 ---
 
-## 🚀 Gelecek Geliştirmeler
+## Gelecek Geliştirmeler
 
 - [ ] Multi-drone koordinasyonu
 - [ ] Hava durumu tahminleri
@@ -302,7 +302,7 @@ python train/train_ppo.py --device cpu
 
 ---
 
-## 📚 Referanslar
+## Referanslar
 
 ### Pekiştirmeli Öğrenme
 - [Stable-Baselines3 Documentation](https://stable-baselines3.readthedocs.io/)
@@ -314,7 +314,7 @@ python train/train_ppo.py --device cpu
 
 ---
 
-## 👨‍💻 Geliştirme
+## Geliştirme
 
 ### Katkıda Bulunma
 1. Fork yapın
@@ -329,25 +329,3 @@ pytest tests/
 ```
 
 ---
-
-## 📄 Lisans
-
-Bu proje eğitim amaçlı geliştirilmiştir.
-
----
-
-## 📧 İletişim
-
-Sorularınız için issue açabilirsiniz.
-
----
-
-## 🙏 Teşekkürler
-
-- OpenAI Gymnasium ekibine
-- Stable-Baselines3 geliştiricilerine
-- Açık kaynak topluma
-
----
-
-**⭐ Projeyi beğendiyseniz yıldız vermeyi unutmayın!**
