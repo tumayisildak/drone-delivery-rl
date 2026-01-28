@@ -1,331 +1,255 @@
-# Drone Paket Dağıtım Sistemi
-## Pekiştirmeli Öğrenme + TSP Hibrit Çözüm
+#  Drone Kargo Teslimat Sistemi
+## Q-Learning ile Pekiştirmeli Öğrenme
 
-Bu proje, şehir içi paket dağıtımı yapan dronların en verimli rotaları bulması için **Pekiştirmeli Öğrenme (RL)** ve **Travelling Salesman Problem (TSP)** algoritmalarını birleştiren hibrit bir çözüm sunar.
+Bu proje, şehir içi kargo teslimatı yapan droneların **Q-Learning** algoritması ile optimal teslimat rotaları öğrenmesini sağlayan bir sistemdir.
 
 ---
 
 ## Özellikler
 
-### Pekiştirmeli Öğrenme Bileşeni
-- **Gymnasium** tabanlı özel drone ortamı
-- **PPO (Proximal Policy Optimization)** algoritması ile eğitim
-- Dinamik karar verme: hedef seçimi, yükseklik kontrolü, mola kararları
-- Gerçekçi batarya modeli ve rüzgar etkisi
+### Temel Sistem (`drone_delivery.py`)
+- 6x6 grid, 5 teslimat noktası
+- Kapasite: 10 kg, max 3 paket
+- Batarya: 60 birim
+- 4 hava durumu (Güneşli, Yağmurlu, Rüzgarlı, Fırtına)
+- 2 şarj modu (Hızlı/Tam)
 
-### TSP (Klasik Optimizasyon) Bileşeni
-- **Nearest Neighbor** - Hızlı başlangıç çözümü
-- **2-Opt** - Yerel optimizasyon
-- **Brute Force** - Optimal çözüm (küçük problemler için)
-- Batarya kısıtı kontrolü
+### Gelişmiş Sistem (`drone_delivery_advanced.py`)
+- **10x10 büyük grid**
+- **10 teslimat noktası**
+- Kapasite: 15 kg, max 4 paket
+- Batarya: 100 birim
+- **5 hava durumu** (Güneşli, Bulutlu, Yağmurlu, Rüzgarlı, Fırtına)
+- **3 şarj modu** (Hızlı +25, Normal +50, Tam Full)
+- **Engel bölgeleri** (no-fly zones)
+- **Öncelikli teslimatlar** (zaman bonusu)
+- **Dinamik hava** (her 10 adımda değişebilir)
 
 ### Görselleştirme
-- Gerçek zamanlı simülasyon
-- 3D yörünge takibi
-- Performans metrikleri (batarya, ödül, teslimat)
-- Karşılaştırmalı rota analizi
+- **Animasyon:** Drone hareketini adım adım gösterir
+- **İstatistik Grafikleri:** Başarı oranları, ödül dağılımları
+
+---
+
+## 📊 Performans Sonuçları
+
+**1,000,000+ Episode Eğitim Sonrası:**
+
+| Hava Durumu | Çarpan | Başarı Oranı |
+|-------------|--------|--------------|
+| Güneşli | x1.00 | %100 |
+| Bulutlu | x1.05 | %100 |
+| Yağmurlu | x1.20 | %100 |
+| Rüzgarlı | x1.30 | %96 |
+| Fırtınalı | x1.40 | %95 |
+
+**Genel Başarı: %99** | Q-Table: 637,394 state
 
 ---
 
 ## Kurulum
 
-### 1. Gerekli Paketleri Yükleyin
-
 ```bash
-pip install -r requirements.txt
+# Gereksinimler
+pip install numpy matplotlib
+
+# Conda ortamı (opsiyonel)
+conda create -n drone python=3.10
+conda activate drone
+pip install numpy matplotlib
 ```
 
-### 2. Proje Yapısını Oluşturun
+---
+
+## Dosya Yapısı
 
 ```
-drone/
-│
-├── envs/
-│   ├── __init__.py          # Boş dosya
-│   └── drone_env.py         # Drone ortamı
-│
-├── train/
-│   └── train_ppo.py         # PPO eğitim scripti
-│
-├── main.py                  # Ana uygulama
-├── visualize.py             # Görselleştirme
-├── tsp_solver.py            # TSP çözücü
-├── requirements.txt         # Gereksinimler
-└── README.md                # Bu dosya
+drone-delivery-rl/
+├── drone_delivery.py          # Temel sistem (5 kargo, 6x6)
+├── drone_delivery_advanced.py # Gelişmiş sistem (10 kargo, 10x10)
+├── visualize_drone.py         # Animasyon görselleştirme
+├── stats_visualizer.py        # İstatistik grafikleri
+├── q_table.pkl               # Temel sistem Q-Table
+├── q_table_advanced.pkl      # Gelişmiş sistem Q-Table
+├── performance_report.png    # Performans raporu
+└── README.md
 ```
-
-**Önemli:** `envs/__init__.py` dosyasını boş olarak oluşturun!
 
 ---
 
 ## Kullanım
 
-### Hızlı Başlangıç - Demo
-
-Tüm özellikleri görmek için:
-
+### Temel Sistem
 ```bash
-python main.py --mode all
+python drone_delivery.py              # Eğit + test
+python drone_delivery.py --demo       # Sadece demo
+python drone_delivery.py --episodes 50000
 ```
 
-Sadece ortam demosu:
+### Gelişmiş Sistem
 ```bash
-python main.py --mode demo_env
+# Sıfırdan eğitim
+python drone_delivery_advanced.py --episodes 50000
+
+# Önceki eğitimden devam et
+python drone_delivery_advanced.py --continue-training --episodes 100000
+
+# Sadece demo (eğitim yok)
+python drone_delivery_advanced.py --demo
+
+# Haritayı göster
+python drone_delivery_advanced.py --map
+
+# Belirli hava durumunda demo
+python drone_delivery_advanced.py --demo --weather stormy
 ```
-
-Sadece TSP çözücü:
-```bash
-python main.py --mode demo_tsp
-```
-
-Hibrit çözüm:
-```bash
-python main.py --mode hybrid
-```
-
----
-
-### PPO Modeli Eğitimi
-
-**Eğitim başlatma:**
-```bash
-python train/train_ppo.py --mode train --timesteps 500000
-```
-
-**Eğitilmiş modeli test etme:**
-```bash
-python train/train_ppo.py --mode test --model_path models/ppo_drone
-```
-
-**Eğitim parametreleri:**
-- `--timesteps`: Toplam eğitim adımı (varsayılan: 500,000)
-- `--model_path`: Model kayıt yolu
-
----
 
 ### Görselleştirme
-
-**Simülasyon çalıştırma:**
 ```bash
-python visualize.py --num_points 5 --mode simulate
-```
+# Animasyon
+python visualize_drone.py
+python visualize_drone.py --weather stormy   # Fırtınada
+python visualize_drone.py --speed 0.2        # Hızlı animasyon
+python visualize_drone.py --static           # Sadece son durum
 
-**Çıktılar:**
-- `simulation.png` - Ana simülasyon görüntüsü
-- `metrics.png` - Performans grafikleri
-- `trajectory_3d.png` - 3D yörünge
+# İstatistik grafikleri
+python stats_visualizer.py              # 100 test
+python stats_visualizer.py --test 500   # 500 test
+```
 
 ---
 
-## Ortam Detayları
+##  Harita
 
-### Durum Uzayı (Observation Space)
-Drone'un gözlemlediği bilgiler:
-- **Pozisyon:** (x, y, z) koordinatları
-- **Batarya:** Kalan batarya seviyesi (0-100)
-- **Rüzgar:** (wind_x, wind_y) vektörü
-- **Teslimat durumu:** Her paket için teslim edildi/edilmedi
-- **Zaman:** Normalized adım sayısı
+```
+  HARİTA (10x10 Grid)
+   0 1 2 3 4 5 6 7 8 9
+0  ★ . . . . 5 . . . 2
+1  . . . . . . . . . .
+2  . . 9 . . . . . . .
+3  . . . █ █ . . . . .
+4  . . . █ . . . . . .
+5  6 . . . . ⌂ . . . 7
+6  . . . . . . █ █ . .
+7  . . . . . . █ 0 . .
+8  . . . . . . . . . .
+9  3 . . . . ★ . . . ★
 
-### Eylem Uzayı (Action Space)
-Drone'un alabileceği kararlar:
-1. **Hedef seçimi:** 0-4 arası teslimat noktası veya 5 (depoya dön)
-2. **Yükseklik değişimi:** -5m, 0m, +5m
-3. **Mola kararı:** 0 (devam et), 1 (şarj için mola ver)
+Semboller:
+  ⌂ = Depo (5,5)
+  ★ = Öncelikli teslimat (bonus puan)
+  1-0 = Normal teslimat noktaları
+  █ = Engel bölgesi (no-fly zone, +%30 batarya)
+```
+
+---
+
+##  Sistem Parametreleri
+
+### Hava Durumu
+| Durum | Çarpan | Olasılık |
+|-------|--------|----------|
+|  Güneşli | x1.00 | %35 |
+|  Bulutlu | x1.05 | %25 |
+|  Yağmurlu | x1.20 | %20 |
+|  Rüzgarlı | x1.30 | %12 |
+|  Fırtına | x1.40 | %8 |
+
+### Şarj Sistemi
+| Mod | Miktar | Adım | Ceza |
+|-----|--------|------|------|
+|  Hızlı | +25 | 1 | -6 |
+|  Normal | +50 | 2 | -12 |
+|  Tam | Full | 3 | -18 |
 
 ### Ödül Fonksiyonu
 ```
-Başarılı teslimat:      +10
-Zaman bonusu:           +0-3 (erken teslimat)
-Depoya dönüş:           +15 (tüm paketler teslim)
-Batarya bitmesi:        -20
-Erken dönüş:            -5
-Geciken teslimat:       -8 (paket başına)
-Batarya kritik:         -2 (< %20)
-Zaman cezası:           -0.1 (her adım)
+Kargo yükleme:         +3 (+2 öncelikli)
+Teslimat:              +35
+Çoklu teslimat bonus:  +8 × (n-1)
+Öncelikli zamanında:   +15
+Tüm teslimat:          +150
+Hız bonusu:            +25/50/80 (adıma göre)
+Şarjsız bitirme:       +60
+Batarya bitti:         -200
+Zaman aşımı:           -80
 ```
 
 ---
 
-## Algoritmalar
-
-### PPO (Proximal Policy Optimization)
-
-**Hyperparametreler:**
-```python
-learning_rate = 3e-4
-n_steps = 2048
-batch_size = 64
-n_epochs = 10
-gamma = 0.99
-gae_lambda = 0.95
-clip_range = 0.2
-ent_coef = 0.01
-```
-
-### TSP Algoritmaları
-
-#### 1. Nearest Neighbor
-- **Karmaşıklık:** O(n²)
-- **Kullanım:** Hızlı başlangıç çözümü
-- **Avantaj:** Çok hızlı, garanti çözüm
-
-#### 2. 2-Opt
-- **Karmaşıklık:** O(n³)
-- **Kullanım:** Yerel optimizasyon
-- **Avantaj:** İyi kalite/hız dengesi
-
-#### 3. Brute Force
-- **Karmaşıklık:** O(n!)
-- **Kullanım:** ≤ 10 nokta için optimal çözüm
-- **Avantaj:** Garantili en iyi çözüm
-
----
-
-## Performans Metrikleri
-
-### Eğitim İzleme
-
-Tensorboard ile eğitimi canlı izleyin:
-```bash
-tensorboard --logdir ./logs/tensorboard/
-```
-
-### Önemli Metrikler
-- **Success Rate:** Tüm paketlerin teslim oranı
-- **Average Reward:** Episode başına ortalama ödül
-- **Battery Efficiency:** Batarya kullanım verimliliği
-- **Delivery Time:** Ortalama teslimat süresi
-
----
-
-## Senaryolar ve Zorluklar
-
-### Temel Senaryo (5 nokta)
-```bash
-python main.py --mode hybrid
-```
-
-### Orta Zorluk (8 nokta)
-```python
-env = DroneDeliveryEnv(num_delivery_points=8, max_battery=100)
-```
-
-### Zor Senaryo (12 nokta + güçlü rüzgar)
-```python
-env = DroneDeliveryEnv(
-    num_delivery_points=12, 
-    max_battery=100,
-    city_size=150
-)
-```
-
----
-
-## Özelleştirme
-
-### Kendi Ortamınızı Oluşturun
+##  Q-Learning Parametreleri
 
 ```python
-from envs.drone_env import DroneDeliveryEnv
-
-# Özel parametrelerle ortam
-env = DroneDeliveryEnv(
-    num_delivery_points=10,  # Teslimat sayısı
-    max_battery=150,         # Batarya kapasitesi
-    city_size=200            # Şehir boyutu (m)
-)
+learning_rate = 0.12
+discount = 0.99
+epsilon_start = 1.0
+epsilon_min = 0.02
+epsilon_decay = 0.99992
 ```
 
-### Ödül Fonksiyonunu Değiştirin
+---
 
-`drone_env.py` içindeki `step()` metodunu düzenleyin:
+##  Eğitim İpuçları
+
+1. **İlk eğitim:** 50,000-100,000 episode ile başlayın
+2. **Devam ettirme:** `--continue-training` ile daha fazla eğitin
+3. **Hedef:** %80+ başarı için ~300,000 episode gerekebilir
+4. **Fırtına zorluğu:** x1.40 çarpanı ile %95+ başarı mümkün
+
+---
+
+## 📊 Örnek Çıktı
+
+```
+======================================================================
+                    TEST SONUÇLARI
+======================================================================
+Hava Durumu          x Çarpan   Başarı       Ort.Ödül     Ort.Adım  
+----------------------------------------------------------------------
+ Gunesli           x1.00     %100        976.4        28.0
+ Bulutlu           x1.05     %100        976.4        28.0
+ Yagmurlu          x1.20     %100        924.3        32.0
+ Ruzgarli          x1.30     %100        896.4        37.0
+ Firtina           x1.40     %100        922.4        34.0
+----------------------------------------------------------------------
+TOPLAM                         %100 (25/25)
+======================================================================
+```
+
+---
+
+##  Özelleştirme
+
+### Zorluğu Değiştirme
+`drone_delivery_advanced.py` içinde:
 
 ```python
-# Örnek: Hız bonusu ekleyin
-if distance < 5:  # Hızlı hareket
-    reward += 2
+# Kargo sayısı
+self.num_cargos = 10
+
+# Batarya
+self.max_battery = 100.0
+
+# Fırtına çarpanı
+WEATHER_CONDITIONS['stormy']['multiplier'] = 1.40
 ```
 
-### Yeni TSP Algoritması Ekleyin
-
-`tsp_solver.py` içine yeni metot ekleyin:
-
+### Yeni Teslimat Noktası Ekleme
 ```python
-def genetic_algorithm(self):
-    # Genetik algoritma implementasyonu
-    pass
+self.delivery_points = [
+    (0, 0),   # Nokta 1
+    (9, 0),   # Nokta 2
+    # ... daha fazla koordinat
+]
+self.cargo_weights = [2.5, 3.0, ...]  # Ağırlıklar
 ```
 
 ---
 
-## Sonuçlar ve Karşılaştırma
+##  Lisans
 
-### Örnek Performans (5 teslimat noktası)
-
-| Metod | Ortalama Mesafe | Başarı Oranı | Süre |
-|-------|----------------|--------------|------|
-| Nearest Neighbor | 185.4m | 80% | <1s |
-| 2-Opt | 167.2m | 85% | 2s |
-| PPO (eğitilmiş) | 172.8m | 92% | 3s |
-| Hibrit (TSP+RL) | **162.1m** | **95%** | 3s |
+MIT License
 
 ---
 
-## Sorun Giderme
 
-### ImportError: No module named 'envs'
-**Çözüm:** `envs/__init__.py` dosyasının var olduğundan emin olun (boş olabilir).
-
-### Gymnasium sürüm uyarısı
-**Çözüm:**
-```bash
-pip install --upgrade gymnasium
-```
-
-### CUDA/GPU hataları
-**Çözüm:** CPU için çalıştırın:
-```bash
-python train/train_ppo.py --device cpu
-```
-
----
-
-## Gelecek Geliştirmeler
-
-- [ ] Multi-drone koordinasyonu
-- [ ] Hava durumu tahminleri
-- [ ] No-fly zone (uçuş yasağı) bölgeleri
-- [ ] Dinamik teslimat talepleri
-- [ ] Gerçek dünya veri seti entegrasyonu
-- [ ] ROS (Robot Operating System) entegrasyonu
-
----
-
-## Referanslar
-
-### Pekiştirmeli Öğrenme
-- [Stable-Baselines3 Documentation](https://stable-baselines3.readthedocs.io/)
-- [PPO Paper](https://arxiv.org/abs/1707.06347)
-
-### Optimizasyon
-- [TSP Algorithms](https://en.wikipedia.org/wiki/Travelling_salesman_problem)
-- [2-Opt Heuristic](https://en.wikipedia.org/wiki/2-opt)
-
----
-
-## Geliştirme
-
-### Katkıda Bulunma
-1. Fork yapın
-2. Feature branch oluşturun (`git checkout -b feature/AmazingFeature`)
-3. Commit yapın (`git commit -m 'Add some AmazingFeature'`)
-4. Push edin (`git push origin feature/AmazingFeature`)
-5. Pull Request açın
-
-### Test
-```bash
-pytest tests/
-```
-
----
